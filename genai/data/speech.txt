@@ -1,0 +1,31 @@
+I is often described in layers, from raw data up to intelligent decision-making. A clear and commonly used way to list the layers of AI is below (bottom → top):
+
+1. Data Layer
+
+Raw data (text, images, audio, video, sensor data, logs)
+
+Data sources: databases, files, APIs, streams
+
+Data quality, labeling, and governance
+
+2. Infrastructure / Compute Layer
+
+Hardware: CPUs, GPUs, TPUs
+
+Cloud / on-prem servers
+
+Storage and networking
+
+Distributed systems (e.g., clusters)
+
+3. Data Processing & Feature Engineering Layer
+
+Data cleaning and transformation
+
+Feature extraction
+
+Pipelines (ETL/ELT)
+
+Tools like Spark, Dask, Pandas
+
+4. Model Layer

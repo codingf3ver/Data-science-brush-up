@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Verification - Hybrid Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #f0f0f0;
+            color: #666;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .result-box {
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+            animation: slideInUp 0.4s ease;
+        }
+
+        .result-box.success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .result-box.error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Camera specific styles */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #verifyVideo {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #verifyCanvas {
+            display: none;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-size: 1.2em;
+            pointer-events: none;
+        }
+
+        .face-outline {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 250px;
+            border: 3px solid #38ef7d;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(56, 239, 125, 0.6);
+            pointer-events: none;
+            animation: pulse 2s infinite;
+        }
+
+        .verification-result {
+            text-align: center;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .verification-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .verification-text {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .verification-details {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .switch-camera-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2em;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .switch-camera-btn:hover {
+            background: white;
+            transform: rotate(180deg);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 2px solid #90caf9;
+            color: #0d47a1;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-box li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .info-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #11998e;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Face Verification System</h1>
+            <p>Upload photos to enroll • Live camera to verify</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Authentication Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🔐</span>
+                    <h2 class="card-title">Authentication</h2>
+                </div>
+
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                    <button class="tab-btn" onclick="switchTab('register')">Register</button>
+                </div>
+
+                <!-- Login Tab -->
+                <div class="tab-content active" id="loginTab">
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required placeholder="Enter your username">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required placeholder="Enter your password">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </form>
+                    <div id="loginResult" class="result-box"></div>
+                </div>
+
+                <!-- Register Tab -->
+                <div class="tab-content" id="registerTab">
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required placeholder="Choose a username">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" required placeholder="your@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required placeholder="Strong password">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" name="password_confirm" required placeholder="Confirm password">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </form>
+                    <div id="registerResult" class="result-box"></div>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">ℹ️</span>
+                    <h2 class="card-title">How It Works</h2>
+                </div>
+                <div class="info-box">
+                    <h3>📤 Step 1: Enroll Face</h3>
+                    <ul>
+                        <li>Upload 2-5 photos from your computer</li>
+                        <li>Photos stored securely in AWS S3</li>
+                        <li>Face indexed with AI</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h3>📸 Step 2: Live Verification</h3>
+                    <ul>
+                        <li>Use live camera to take selfie</li>
+                        <li>AI matches against enrolled photos</li>
+                        <li>Instant verification result</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Face Enrollment Section (File Upload) -->
+        <div class="card hidden" id="enrollSection">
+            <div class="card-header">
+                <span class="card-icon">📤</span>
+                <h2 class="card-title">Enroll Your Face (Upload Photos)</h2>
+            </div>
+
+            <div class="form-group">
+                <label>Select 2-5 photos of your face from your computer</label>
+                <input type="file" id="enrollImages" multiple accept="image/*" onchange="previewEnrollImages()">
+            </div>
+
+            <div class="preview-grid" id="enrollPreview"></div>
+
+            <button class="btn btn-primary" onclick="uploadEnrollment()" id="uploadBtn" disabled>
+                ✅ Upload & Enroll Face
+            </button>
+
+            <div id="enrollResult" class="result-box"></div>
+        </div>
+
+        <!-- Face Verification Section (Live Camera) -->
+        <div class="card hidden" id="verifySection">
+            <div class="card-header">
+                <span class="card-icon">📸</span>
+                <h2 class="card-title">Verify Your Identity (Live Camera)</h2>
+            </div>
+
+            <div class="camera-container">
+                <button class="switch-camera-btn" onclick="switchCamera()" title="Switch Camera">🔄</button>
+                <video id="verifyVideo" autoplay playsinline></video>
+                <canvas id="verifyCanvas"></canvas>
+                <div class="camera-overlay hidden" id="cameraOverlay">
+                    <div>🎥 Click "Start Camera" below...</div>
+                </div>
+                <div class="face-outline"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="startCamera()" id="startCameraBtn">
+                    📹 Start Camera
+                </button>
+                <button class="btn btn-success" onclick="captureAndVerify()" id="verifyBtn" disabled>
+                    ✅ Capture & Verify
+                </button>
+            </div>
+
+            <div id="verifyResult" class="result-box"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let videoStream = null;
+        let currentFacingMode = 'user';
+        let selectedFiles = [];
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tab === 'login') {
+                document.querySelector('.tab-btn:first-child').classList.add('active');
+                document.getElementById('loginTab').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:last-child').classList.add('active');
+                document.getElementById('registerTab').classList.add('active');
+            }
+        }
+
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result-box ${type}`;
+            setTimeout(() => {
+                element.className = 'result-box';
+            }, 5000);
+        }
+
+        // Register
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch(`${API_BASE}/register/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                showResult('registerResult', result.message || 'Registration successful!', response.ok ? 'success' : 'error');
+
+                if (response.ok) {
+                    e.target.reset();
+                    setTimeout(() => switchTab('login'), 2000);
+                }
+            } catch (error) {
+                showResult('registerResult', 'Registration failed: ' + error.message, 'error');
+            }
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch(`${API_BASE}/login/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data),
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+                showResult('loginResult', result.message || 'Login successful!', response.ok ? 'success' : 'error');
+
+                if (response.ok) {
+                    setTimeout(() => {
+                        document.getElementById('enrollSection').classList.remove('hidden');
+                        document.getElementById('verifySection').classList.remove('hidden');
+                    }, 1000);
+                }
+            } catch (error) {
+                showResult('loginResult', 'Login failed: ' + error.message, 'error');
+            }
+        });
+
+        // Preview uploaded images
+        function previewEnrollImages() {
+            const input = document.getElementById('enrollImages');
+            const preview = document.getElementById('enrollPreview');
+            preview.innerHTML = '';
+            selectedFiles = Array.from(input.files);
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    div.appendChild(img);
+                    preview.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('uploadBtn').disabled = selectedFiles.length === 0;
+        }
+
+        // Upload enrollment photos
+        async function uploadEnrollment() {
+            if (selectedFiles.length === 0) return;
+
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Enrolling...';
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('images', file);
+            });
+
+            try {
+                const response = await fetch(`${API_BASE}/profile/enroll_face/`, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+                showResult('enrollResult', result.message || 'Enrollment successful!', response.ok ? 'success' : 'error');
+
+                if (response.ok) {
+                    document.getElementById('enrollImages').value = '';
+                    document.getElementById('enrollPreview').innerHTML = '';
+                    selectedFiles = [];
+                }
+            } catch (error) {
+                showResult('enrollResult', 'Enrollment failed: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '✅ Upload & Enroll Face';
+            }
+        }
+
+        // Camera functions for verification only
+        async function startCamera() {
+            try {
+                const constraints = {
+                    video: {
+                        facingMode: currentFacingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                };
+
+                videoStream = await navigator.mediaDevices.getUserMedia(constraints);
+                document.getElementById('verifyVideo').srcObject = videoStream;
+                document.getElementById('cameraOverlay').classList.add('hidden');
+                document.getElementById('verifyBtn').disabled = false;
+                document.getElementById('startCameraBtn').textContent = '📹 Camera Active';
+                document.getElementById('startCameraBtn').disabled = true;
+            } catch (error) {
+                console.error('Camera error:', error);
+                showResult('verifyResult', 'Camera access denied. Please allow camera access.', 'error');
+            }
+        }
+
+        function switchCamera() {
+            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+                document.getElementById('startCameraBtn').disabled = false;
+                document.getElementById('startCameraBtn').textContent = '📹 Start Camera';
+                document.getElementById('verifyBtn').disabled = true;
+            }
+        }
+
+        async function captureAndVerify() {
+            const video = document.getElementById('verifyVideo');
+            const canvas = document.getElementById('verifyCanvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+
+            const btn = document.getElementById('verifyBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Verifying...';
+
+            canvas.toBlob(async blob => {
+                const formData = new FormData();
+                formData.append('selfie', blob, 'selfie.jpg');
+
+                try {
+                    const response = await fetch(`${API_BASE}/profile/verify_face/`, {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'include'
+                    });
+
+                    const result = await response.json();
+
+                    if (result.verified) {
+                        const html = `
+                            <div class="verification-result">
+                                <div class="verification-icon">✅</div>
+                                <div class="verification-text">Verification Successful!</div>
+                                <div class="verification-details">
+                                    Similarity: ${result.similarity?.toFixed(2)}% |
+                                    Confidence: ${result.confidence?.toFixed(2)}%
+                                </div>
+                            </div>
+                        `;
+                        document.getElementById('verifyResult').innerHTML = html;
+                        document.getElementById('verifyResult').className = 'result-box success';
+                    } else {
+                        const html = `
+                            <div class="verification-result">
+                                <div class="verification-icon">❌</div>
+                                <div class="verification-text">Verification Failed</div>
+                                <div class="verification-details">${result.message}</div>
+                            </div>
+                        `;
+                        document.getElementById('verifyResult').innerHTML = html;
+                        document.getElementById('verifyResult').className = 'result-box error';
+                    }
+                } catch (error) {
+                    showResult('verifyResult', 'Verification failed: ' + error.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '✅ Capture & Verify';
+                }
+            }, 'image/jpeg', 0.95);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
