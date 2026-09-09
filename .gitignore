@@ -20,7 +20,7 @@ models
 *.pdf 
 *.env 
 
-
+models/
 punkt/
 nltk_data/
 build/
