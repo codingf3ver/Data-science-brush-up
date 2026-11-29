@@ -20,6 +20,7 @@ models
 *.pdf 
 *.env 
 
+__pycache__/
 models/
 punkt/
 nltk_data/

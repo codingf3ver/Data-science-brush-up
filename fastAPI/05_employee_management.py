@@ -1,9 +1,13 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from fastapi import FastAPI
 
 app = FastAPI(title='Employee Management API',
               version="1.10.1")
 
+class EmployeeResponse(BaseModel):
+    name: str
+    salary : float
+    department_name: str
 
 class EmployeeInput(BaseModel):
 
@@ -12,6 +16,7 @@ class EmployeeInput(BaseModel):
     age : int = Field(ge=18,le=60)
     salary: float =  Field(gt=0)
     department_name:str = Field(min_length=2, max_length=50)
+    model_config = ConfigDict(str_strip_whitespace=True)
 
 
 @app.post("/employees")
