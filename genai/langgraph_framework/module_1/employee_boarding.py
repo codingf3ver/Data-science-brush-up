@@ -6,26 +6,44 @@ class EmployeeState(TypedDict):
     name : str
     department : str
     salary :  int
+    validation_status : str
     message :  str
 
 
 def validate_employee(state:EmployeeState):
     salary = state["salary"]
     name = state["name"]
-    if salary < 0:
-        return  {
-                "message": f"Employee {name} salary is not valid "
-            }
-    else:
-        return  {
-                "message": f"Employee {name} salary is valid"
-            }
 
-def generate_employee_message(state:EmployeeState):
+    if salary <= 0:
+        return {
+            "validation_status": "invalid"
+        }
+
     return {
-        "message":f"employee response generate"
+        "validation_status": "valid"
     }
 
+
+def generate_employee_message(state: EmployeeState):
+
+    name = state["name"]
+    department = state["department"]
+    status = state["validation_status"]
+
+    if status == "valid":
+        message = (
+            f"Welcome {name}! "
+            f"You are onboarded in {department} department."
+        )
+    else:
+        message = (
+            f"Employee {name} onboarding failed. "
+            f"Invalid salary."
+        )
+
+    return {
+        "message": message
+    }
 
 builder = StateGraph(EmployeeState)
 
@@ -42,7 +60,7 @@ graph = builder.compile()
 initial_state = {
     "name": "Tausif",
     "department": "AI/ML",
-    "salary": 1200000,
+    "salary": 0,
     "message": "Employee Onboarding"
 }
 
