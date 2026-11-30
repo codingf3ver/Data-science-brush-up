@@ -18,3 +18,13 @@ class EmployeeResponse(BaseModel):
     department: str
 
     model_config = ConfigDict(from_attributes=True)
+
+class EmployeeUpdate(BaseModel):
+
+    name: str | None = Field(default=None, min_length=2, max_length=50)
+    age: int | None = Field(default=None, ge=18, le=60)
+    salary: float | None = Field(default=None, gt=0)
+    department: str | None = Field(default=None, min_length=2)
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
